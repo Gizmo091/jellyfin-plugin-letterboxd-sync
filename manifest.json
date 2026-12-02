@@ -23,6 +23,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Gizmo091/jellyfin-plugin-letterboxd-sync/master/images/letterboxd-sync.png",
     "versions": [
       {
+        "version": "2.2.1.0",
+        "changelog": "- docs: warn that diary duplicates from earlier versions must be deleted by hand (a110aea)\n- fix: flag rewatches from the Letterboxd diary and keep pacing on skipped films (5c80d22)\n- fix: skip existing Letterboxd diary entries (edd53a1)\n- fix: stop reporting a missing Letterboxd token as an expired one (7712eea)\n- docs: document the Jellyscribe conflict and what 2.2.0 means for existing installs (72ee226)\n- chore(release): v2.2.0 [skip ci] (649cb88)",
+        "targetAbi": "10.11.9.0",
+        "sourceUrl": "https://github.com/Gizmo091/jellyfin-plugin-letterboxd-sync/releases/download/v2.2.1/jellyfin-plugin-letterboxd-sync-v2.2.1.zip",
+        "checksum": "15af64c73e1870d4aaa4cda7c3a686ac",
+        "timestamp": "2026-12-02T09:57:10Z"
+      },
+      {
         "version": "2.2.0.0",
         "changelog": "- fix: rename the root namespace so we stop colliding with Jellyscribe (23f960e)\n- chore(release): v2.1.1 [skip ci] (8718419)",
         "targetAbi": "10.11.9.0",
