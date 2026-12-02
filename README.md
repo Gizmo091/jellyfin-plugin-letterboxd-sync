@@ -90,6 +90,12 @@ Before v2.1.1 this surfaced as an endless loading spinner with no error at all, 
 
 ## Upgrading
 
+### To 2.2.1
+
+- **Versions 2.0.0 to 2.2.0 could log the same film to your Letterboxd diary again on every run of the daily task** ([#8](https://github.com/Gizmo091/jellyfin-plugin-letterboxd-sync/issues/8)). 2.2.1 checks the diary first and skips a film that already has an entry on the same date, so no new duplicates are created.
+- **Duplicates already created are not removed by the update.** They are identical entries (same film, same date, no rating or review); delete the extra ones from your diary on Letterboxd.
+- If you disabled the daily task's trigger as a workaround, you can turn it back on.
+
 ### To 2.2.0
 
 - Your accounts and settings carry over — the update itself does not touch them.
