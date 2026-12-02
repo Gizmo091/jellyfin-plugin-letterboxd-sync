@@ -112,10 +112,10 @@ public class LetterboxdSyncTask : IScheduledTask
 
                 try
                 {
-                    var logged = await LetterboxdMovieSync.LogMovieAsync(api, movie, user, userItemData, memberId, account, _logger).ConfigureAwait(false);
+                    var contactedLetterboxd = await LetterboxdMovieSync.LogMovieAsync(api, movie, user, userItemData, memberId, account, _logger).ConfigureAwait(false);
 
                     // Only pause between films we actually hit the API for, to stay well-mannered.
-                    if (logged)
+                    if (contactedLetterboxd)
                     {
                         await Task.Delay(1000 + Random.Shared.Next(1000), cancellationToken).ConfigureAwait(false);
                     }

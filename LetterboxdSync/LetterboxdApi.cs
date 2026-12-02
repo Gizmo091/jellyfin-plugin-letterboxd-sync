@@ -400,15 +400,14 @@ public class LetterboxdApi
     }
 
     /// <summary>
-    /// Check whether the member already has a diary entry for this film and calendar date.
-    /// Letterboxd's log-entry creation endpoint does not enforce uniqueness.
+    /// Get the member's existing diary entries for one film. Letterboxd's log-entry creation endpoint
+    /// does not enforce uniqueness, so callers use this both to avoid logging the same viewing twice
+    /// and to know whether a new viewing is a rewatch.
     /// </summary>
-    public async Task<bool> HasDiaryEntry(string memberId, string filmId, DateTime date)
+    public async Task<List<DiaryEntry>> GetFilmDiaryEntries(string memberId, string filmId)
     {
         var entries = await GetDiaryEntries(memberId, filmId).ConfigureAwait(false);
-        return entries.Any(entry =>
-            string.Equals(entry.FilmId, filmId, StringComparison.Ordinal)
-            && entry.DiaryDate?.Date == date.Date);
+        return entries.Where(entry => string.Equals(entry.FilmId, filmId, StringComparison.Ordinal)).ToList();
     }
 
     private static DiaryEntry? ParseDiaryEntry(JsonElement logEntry)
