@@ -22,7 +22,7 @@ This plugin keeps your Jellyfin watch history in sync with your Letterboxd diary
 - **Diary sync** — films you finish on Jellyfin are logged to your Letterboxd diary, either **in real time** (as soon as playback finishes) or via the daily catch-up task.
 - **Ratings** — your Jellyfin personal rating (0-10) is sent as a Letterboxd star rating (0.5-5.0).
 - **Favorites** — films favorited on Jellyfin are marked as "liked" on Letterboxd.
-- **Rewatches** — a film played more than once is logged as a rewatch.
+- **Rewatches** — a film played more than once in Jellyfin, or already in your Letterboxd diary, is logged as a rewatch.
 - **Watchlist import** — any public Letterboxd watchlist or list is mirrored into a Jellyfin playlist.
 - **Seerr auto-request** *(opt-in)* — films on a watchlist that are missing from your library can be automatically requested in [Seerr](https://github.com/seerr-team/seerr) / Jellyseerr / Overseerr, on behalf of the matching Jellyfin user.
 - **Diary import** *(opt-in)* — the reverse direction: films in your Letterboxd diary are marked as watched in Jellyfin.
@@ -55,7 +55,7 @@ https://raw.githubusercontent.com/Gizmo091/jellyfin-plugin-letterboxd-sync/maste
 
 - The daily catch-up task runs every 24 hours, only for accounts marked as `Enable`.
 
-- **`Real-time Sync`** (on by default) logs a film to Letterboxd the moment you finish watching it, so you don't have to wait for the daily task. The daily task still runs as a safety net — logging is idempotent, so nothing is duplicated.
+- **`Real-time Sync`** (on by default) logs a film to Letterboxd when you finish watching it. The daily task is a catch-up safety net: it checks the diary for the same film and date before creating an entry, so existing diary entries (including entries added outside Jellyfin) are not duplicated.
 
 - Check `Send Favorite` if you want films marked as favorites on Jellyfin to also be marked as favorites on Letterboxd.
 

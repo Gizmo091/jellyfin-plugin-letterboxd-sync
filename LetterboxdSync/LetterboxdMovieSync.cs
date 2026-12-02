@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.LetterboxdSync.Configuration;
@@ -32,15 +34,16 @@ internal static class LetterboxdMovieSync
 
     /// <summary>
     /// Logs <paramref name="movie"/> to Letterboxd for <paramref name="account"/> using the supplied
-    /// (already authenticated) <paramref name="api"/>. Returns true when a log request was sent (the
-    /// entry may already have existed server-side), false when the film was skipped (no TMDB id, or
-    /// not found on Letterboxd).
+    /// (already authenticated) <paramref name="api"/> and member id. A viewing that already has a
+    /// diary entry for the same film and date is skipped. Returns true when Letterboxd was contacted
+    /// (so the caller can pace its requests), false when the film was skipped without any API call.
     /// </summary>
     public static async Task<bool> LogMovieAsync(
         LetterboxdApi api,
         BaseItem movie,
         User user,
         UserItemData userData,
+        string memberId,
         Account account,
         ILogger logger)
     {
@@ -65,17 +68,29 @@ internal static class LetterboxdMovieSync
                 user.Id.ToString("N"),
                 title,
                 tmdbId);
-            return false;
+            return true;
         }
 
         var favorite = account.SendFavorite && movie.IsFavoriteOrLiked(user, userData);
         var rating = account.SendRating ? ToLetterboxdRating(userData.Rating) : 0;
-        var rewatch = userData.PlayCount > 1;
 
         // Letterboxd's diary needs a date; fall back to today if Jellyfin has none.
         var viewingDate = (userData.LastPlayedDate ?? DateTime.Now).Date;
 
-        // MarkAsWatched is idempotent server-side (204 = already logged), so no pre-check is needed.
+        var existingEntries = await api.GetFilmDiaryEntries(memberId, filmResult.FilmId).ConfigureAwait(false);
+        if (HasEntryOn(existingEntries, viewingDate))
+        {
+            logger.LogInformation(
+                "Film already has a Letterboxd diary entry for {ViewingDate}; skipping. User: {Username} ({UserId}) Movie: {Movie} ({TmdbId})",
+                viewingDate,
+                user.Username,
+                user.Id.ToString("N"),
+                title,
+                tmdbId);
+            return true;
+        }
+
+        var rewatch = IsRewatch(userData.PlayCount, existingEntries);
         await api.MarkAsWatched(filmResult.FilmId, viewingDate, tags: null, liked: favorite, rating: rating, rewatch: rewatch).ConfigureAwait(false);
 
         logger.LogInformation(
@@ -90,4 +105,18 @@ internal static class LetterboxdMovieSync
 
         return true;
     }
+
+    /// <summary>
+    /// Whether one of <paramref name="entries"/> is already logged on the calendar day of
+    /// <paramref name="viewingDate"/>.
+    /// </summary>
+    internal static bool HasEntryOn(IEnumerable<DiaryEntry> entries, DateTime viewingDate)
+        => entries.Any(entry => entry.DiaryDate?.Date == viewingDate.Date);
+
+    /// <summary>
+    /// A viewing is a rewatch when Jellyfin has played the film more than once, or when the film is
+    /// already in the Letterboxd diary (seen before outside Jellyfin, e.g. at the cinema).
+    /// </summary>
+    internal static bool IsRewatch(int playCount, IReadOnlyCollection<DiaryEntry> existingEntries)
+        => playCount > 1 || existingEntries.Count > 0;
 }
